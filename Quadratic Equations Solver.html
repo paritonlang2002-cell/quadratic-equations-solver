@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quadratic Equation Solver</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .solver-container {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .solver-card {
+            width: min(100%, 700px);
+            padding: 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .solver-card h1 {
+            margin-bottom: 12px;
+            text-align: center;
+            font-size: 27px;
+            font-weight: 500;
+        }
+
+        .description {
+            margin-bottom: 25px;
+            text-align: center;
+            color: #aaaaaa;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .equation {
+            margin-bottom: 25px;
+            padding: 18px;
+            background: #101010;
+            border: 1px solid #303030;
+            border-radius: 10px;
+            text-align: center;
+            font-family: "Courier New", monospace;
+            font-size: 23px;
+            letter-spacing: 1px;
+        }
+
+        .inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        label {
+            color: #aaaaaa;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 10px;
+            background: #222222;
+            color: #ffffff;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #888888;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #303030;
+            color: #ffffff;
+            border: 1px solid #484848;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #454545;
+        }
+
+        .result-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #101010;
+            border: 1px solid #303030;
+            border-radius: 10px;
+        }
+
+        .result-section h2 {
+            margin-bottom: 18px;
+            font-size: 19px;
+            font-weight: 500;
+        }
+
+        .discriminant {
+            margin-bottom: 18px;
+            padding: 15px;
+            background: #1b1b1b;
+            border-radius: 8px;
+        }
+
+        .discriminant p {
+            margin-bottom: 8px;
+            color: #aaaaaa;
+            font-size: 13px;
+        }
+
+        .discriminant strong {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .root-type {
+            margin-bottom: 18px;
+            color: #66d9a0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step {
+            padding: 14px;
+            background: #1b1b1b;
+            border-left: 3px solid #777777;
+            border-radius: 5px;
+        }
+
+        .step h3 {
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #aaaaaa;
+        }
+
+        .step p {
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .solutions {
+            margin-top: 18px;
+            padding: 15px;
+            background: #202020;
+            border: 1px solid #444444;
+            border-radius: 8px;
+        }
+
+        .solutions h3 {
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .solutions p {
+            margin-top: 8px;
+            font-family: "Courier New", monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            margin-top: 15px;
+            color: #ff7777;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .clear-button {
+            margin-top: 12px;
+            background: #202020;
+        }
+
+        @media (max-width: 550px) {
+            .solver-card {
+                padding: 25px 15px;
+            }
+
+            .solver-card h1 {
+                font-size: 23px;
+            }
+
+            .equation {
+                font-size: 19px;
+            }
+
+            .inputs {
+                gap: 8px;
+            }
+
+            input {
+                padding: 11px 6px;
+                font-size: 14px;
+            }
+
+            label {
+                font-size: 12px;
+            }
+
+            .step p {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="solver-container">
+        <div class="solver-card">
+
+            <h1>Quadratic Equation Solver</h1>
+
+            <p class="description">
+                Solve quadratic equations and explore the
+                discriminant, roots, and step-by-step solutions.
+            </p>
+
+            <div class="equation">
+                ax² + bx + c = 0
+            </div>
+
+            <div class="inputs">
+
+                <div class="input-group">
+                    <label for="a">Coefficient a</label>
+                    <input type="number" id="a" step="any" value="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="b">Coefficient b</label>
+                    <input type="number" id="b" step="any" value="-5">
+                </div>
+
+                <div class="input-group">
+                    <label for="c">Coefficient c</label>
+                    <input type="number" id="c" step="any" value="6">
+                </div>
+
+            </div>
+
+            <button id="solveButton">Solve Equation</button>
+
+            <p id="error" class="error"></p>
+
+            <section id="resultSection" class="result-section" hidden>
+
+                <h2>Solution and Working</h2>
+
+                <div class="discriminant">
+                    <p>Discriminant (D = b² - 4ac)</p>
+                    <strong id="discriminant">0</strong>
+                </div>
+
+                <p id="rootType" class="root-type"></p>
+
+                <div id="steps" class="steps"></div>
+
+                <div class="solutions">
+                    <h3>Final Answer</h3>
+                    <div id="solutions"></div>
+                </div>
+
+            </section>
+
+            <button id="clearButton" class="clear-button">
+                Clear All
+            </button>
+
+        </div>
+    </main>
+
+    <script>
+        const aInput = document.getElementById("a");
+        const bInput = document.getElementById("b");
+        const cInput = document.getElementById("c");
+
+        const solveButton = document.getElementById("solveButton");
+        const clearButton = document.getElementById("clearButton");
+
+        const errorElement = document.getElementById("error");
+        const resultSection = document.getElementById("resultSection");
+
+        const discriminantElement = document.getElementById("discriminant");
+        const rootTypeElement = document.getElementById("rootType");
+        const stepsElement = document.getElementById("steps");
+        const solutionsElement = document.getElementById("solutions");
+
+        function formatNumber(number) {
+            if (Math.abs(number) < 1e-12) {
+                return "0";
+            }
+
+            if (Math.abs(number) >= 1e12 || Math.abs(number) < 1e-8) {
+                return number.toExponential(6);
+            }
+
+            return Number(number.toFixed(8)).toString();
+        }
+
+        function formatCoefficient(number, variable) {
+            if (number === 0) {
+                return "";
+            }
+
+            if (number === 1) {
+                return variable;
+            }
+
+            if (number === -1) {
+                return "-" + variable;
+            }
+
+            return formatNumber(number) + variable;
+        }
+
+        function createStep(title, content) {
+            const step = document.createElement("div");
+            const heading = document.createElement("h3");
+            const paragraph = document.createElement("p");
+
+            step.className = "step";
+            heading.textContent = title;
+            paragraph.textContent = content;
+
+            step.appendChild(heading);
+            step.appendChild(paragraph);
+
+            stepsElement.appendChild(step);
+        }
+
+        function solveEquation() {
+            errorElement.textContent = "";
+            resultSection.hidden = true;
+
+            const aText = aInput.value.trim();
+            const bText = bInput.value.trim();
+            const cText = cInput.value.trim();
+
+            if (aText === "" || bText === "" || cText === "") {
+                errorElement.textContent =
+                    "Please enter all three coefficients.";
+
+                return;
+            }
+
+            const a = Number(aText);
+            const b = Number(bText);
+            const c = Number(cText);
+
+            if (![a, b, c].every(Number.isFinite)) {
+                errorElement.textContent =
+                    "Please enter valid numerical coefficients.";
+
+                return;
+            }
+
+            if (a === 0) {
+                errorElement.textContent =
+                    "Coefficient a cannot be zero. This is not a quadratic equation.";
+
+                return;
+            }
+
+            const discriminant = b * b - 4 * a * c;
+
+            discriminantElement.textContent =
+                formatNumber(discriminant);
+
+            stepsElement.innerHTML = "";
+            solutionsElement.innerHTML = "";
+
+            const equation = `${formatNumber(a)}x² ${b < 0 ? "- " : "+ "}${formatNumber(Math.abs(b))}x ${c < 0 ? "- " : "+ "}${formatNumber(Math.abs(c))} = 0`;
+
+            createStep("Step 1: Identify the coefficients",
+                `a = ${formatNumber(a)}, b = ${formatNumber(b)}, c = ${formatNumber(c)}`);
+
+            createStep("Step 2: Write the quadratic equation",
+                equation);
+
+            createStep("Step 3: Calculate the discriminant",
+                `D = b² - 4ac\nD = (${formatNumber(b)})² - 4(${formatNumber(a)})(${formatNumber(c)})\nD = ${formatNumber(b * b)} - ${formatNumber(4 * a * c)}\nD = ${formatNumber(discriminant)}`);
+
+            createStep("Step 4: Apply the quadratic formula",
+                "x = (-b ± √D) / 2a");
+
+            let rootType = "";
+            let rootResults = [];
+
+            if (discriminant > 0) {
+                rootType =
+                    "Two distinct real roots: The discriminant is positive.";
+
+                const sqrtD = Math.sqrt(discriminant);
+
+                const numerator1 = -b + sqrtD;
+                const numerator2 = -b - sqrtD;
+                const denominator = 2 * a;
+
+                const root1 = numerator1 / denominator;
+                const root2 = numerator2 / denominator;
+
+                rootResults = [root1, root2];
+
+                createStep("Step 5: Substitute the values",
+                    `x = (${-formatNumber(b)} ± √${formatNumber(discriminant)}) / ${formatNumber(denominator)}\nx = (${formatNumber(-b)} ± ${formatNumber(sqrtD)}) / ${formatNumber(denominator)}`);
+
+                createStep("Step 6: Calculate both roots",
+                    `x₁ = (${formatNumber(numerator1)}) / ${formatNumber(denominator)} = ${formatNumber(root1)}\nx₂ = (${formatNumber(numerator2)}) / ${formatNumber(denominator)} = ${formatNumber(root2)}`);
+            }
+
+            else if (discriminant === 0) {
+                rootType =
+                    "One repeated real root: The discriminant is zero.";
+
+                const root = -b / (2 * a);
+
+                rootResults = [root];
+
+                createStep("Step 5: Substitute the values",
+                    `x = -(${formatNumber(b)}) / 2(${formatNumber(a)})`);
+
+                createStep("Step 6: Calculate the repeated root",
+                    `x = ${formatNumber(-b)} / ${formatNumber(2 * a)}\nx = ${formatNumber(root)}`);
+            }
+
+            else {
+                rootType =
+                    "Two complex conjugate roots: The discriminant is negative.";
+
+                const realPart = -b / (2 * a);
+                const imaginaryPart =
+                    Math.sqrt(-discriminant) / Math.abs(2 * a);
+
+                rootResults = [
+                    { real: realPart, imaginary: imaginaryPart },
+                    { real: realPart, imaginary: -imaginaryPart }
+                ];
+
+                createStep("Step 5: Substitute the values",
+                    `x = (${formatNumber(-b)} ± √(${formatNumber(discriminant)})) / ${formatNumber(2 * a)}\nx = (${formatNumber(-b)} ± i√${formatNumber(-discriminant)}) / ${formatNumber(2 * a)}`);
+
+                createStep("Step 6: Calculate the complex roots",
+                    `x₁ = ${formatNumber(realPart)} + ${formatNumber(imaginaryPart)}i\nx₂ = ${formatNumber(realPart)} - ${formatNumber(imaginaryPart)}i`);
+            }
+
+            rootTypeElement.textContent = rootType;
+
+            rootResults.forEach((root, index) => {
+                const paragraph = document.createElement("p");
+
+                if (typeof root === "number") {
+                    paragraph.textContent =
+                        `x${rootResults.length === 1 ? "" : index + 1} = ${formatNumber(root)}`;
+                } else {
+                    const sign = root.imaginary >= 0 ? "+" : "-";
+
+                    paragraph.textContent =
+                        `x${index + 1} = ${formatNumber(root.real)} ${sign} ${formatNumber(Math.abs(root.imaginary))}i`;
+                }
+
+                solutionsElement.appendChild(paragraph);
+            });
+
+            resultSection.hidden = false;
+        }
+
+        function clearAll() {
+            aInput.value = "";
+            bInput.value = "";
+            cInput.value = "";
+
+            errorElement.textContent = "";
+            resultSection.hidden = true;
+
+            stepsElement.innerHTML = "";
+            solutionsElement.innerHTML = "";
+        }
+
+        solveButton.addEventListener("click", solveEquation);
+
+        clearButton.addEventListener("click", clearAll);
+
+        [aInput, bInput, cInput].forEach(input => {
+            input.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    solveEquation();
+                }
+            });
+        });
+
+        solveEquation();
+    </script>
+
+</body>
+
+</html>
